@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Folio Library</div>
+          <div class="brand-sub">Management Portal</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Library filters">
+        <button class="nav-btn active" data-filter="all" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>All Books</span>
+        </button>
+
+        <button class="nav-btn" data-filter="available" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <span>Available</span>
+        </button>
+
+        <button class="nav-btn" data-filter="checked-out" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>Checked Out</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>FSD Workshop · Assignment 2</p>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1>Library Dashboard</h1>
+          <p class="subtitle">Organize, search, add, update, and remove book records effortlessly.</p>
+        </div>
+        <button id="openAddModalBtn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Book</span>
+        </button>
+      </header>
+
+      <!-- Stats Summary -->
+      <section class="stats-grid" aria-label="Library summary">
+        <div class="stat-card">
+          <span class="stat-label">Total Books</span>
+          <span id="totalBooksCount" class="stat-value">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Available</span>
+          <span id="availableBooksCount" class="stat-value stat-available">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Checked Out</span>
+          <span id="checkedOutBooksCount" class="stat-value stat-checked-out">0</span>
+        </div>
+      </section>
+
+      <!-- Books Table Card -->
+      <section class="table-card">
+        <div class="table-toolbar">
+          <div class="toolbar-title">
+            <h2 id="listHeading">Book Catalog</h2>
+            <span id="showingCount" class="badge-muted">0 shown</span>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search by title, author, category, or ID..."
+              aria-label="Search books"
+            >
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Availability</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="booksTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">Loading books...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Book Modal -->
+  <div id="bookModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Book</h2>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="bookForm" novalidate>
+        <input type="hidden" id="bookId">
+
+        <div class="form-group">
+          <label for="bookTitle">Title <span class="required">*</span></label>
+          <input type="text" id="bookTitle" placeholder="e.g., Designing Data-Intensive Applications" required>
+        </div>
+
+        <div class="form-group">
+          <label for="bookAuthor">Author <span class="required">*</span></label>
+          <input type="text" id="bookAuthor" placeholder="e.g., Martin Kleppmann" required>
+        </div>
+
+        <div class="form-group">
+          <label for="bookCategory">Category <span class="required">*</span></label>
+          <input type="text" id="bookCategory" list="categoryOptions" placeholder="e.g., Computer Science" required>
+          <datalist id="categoryOptions">
+            <option value="Computer Science"></option>
+            <option value="Fiction"></option>
+            <option value="Science"></option>
+            <option value="History"></option>
+            <option value="Biography"></option>
+            <option value="Self-Help"></option>
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label for="bookAvailability">Availability</label>
+          <select id="bookAvailability">
+            <option value="true">Available</option>
+            <option value="false">Checked Out</option>
+          </select>
+        </div>
+
+        <p id="formError" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-actions">
+          <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="saveBookBtn" class="btn btn-primary" type="submit">Save Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Delete Book</h2>
+        <button id="closeDeleteModalBtn" class="icon-btn" type="button" aria-label="Close confirmation">&times;</button>
+      </div>
+      <p id="deleteMessage" class="delete-message">Are you sure you want to delete this book?</p>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
